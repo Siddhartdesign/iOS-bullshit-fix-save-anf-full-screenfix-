@@ -982,6 +982,14 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
     ctx.fillRect(0, 0, w, h);
     
     let sourceCanvas = massingTones > 0 && massing.style.display !== "none" ? massing : (imported ? frozen : video);
+    
+    // SAFARI FIX: Apply the CSS filter to the fullscreen canvas so it matches
+    if (isSafari && blurStep > 0 && sourceCanvas === massing) {
+      fullscreenCanvas.style.filter = massing.style.filter;
+    } else {
+      fullscreenCanvas.style.filter = 'none';
+    }
+
     const sw = sourceCanvas.videoWidth || sourceCanvas.width;
     const sh = sourceCanvas.videoHeight || sourceCanvas.height;
     
@@ -1154,8 +1162,13 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d');
     ctx.scale(DPR, DPR);
+
+    // SAFARI FIX: Apply the blur to the saved file
+    if (isSafari && blurStep > 0 && massingTones > 0 && massing.style.display !== "none") {
+      ctx.filter = `blur(${SQUINT_LEVELS[blurStep]}px) brightness(${document.getElementById("dim").value}%)`;
+    }
     
     const logicalW = window.innerWidth;
     const logicalH = window.innerHeight;
