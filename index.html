@@ -1005,7 +1005,13 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
     fullscreenOverlay.classList.add("active");
   };
 
-  document.getElementById("back-btn").onclick = () => {
+ document.getElementById("back-btn").onclick = () => {
+    // 1. Reset the filter only if we are on Safari (No impact on others)
+    if (isSafari) {
+      document.getElementById("fullscreen-canvas").style.filter = 'none';
+    }
+    
+    // 2. Your existing close logic
     document.getElementById("fullscreen-overlay").classList.remove("active");
   };
 
@@ -1166,10 +1172,12 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
     ctx.scale(DPR, DPR);
 
     // SAFARI FIX: Apply the blur to the saved file
-    if (isSafari && blurStep > 0 && massingTones > 0 && massing.style.display !== "none") {
-      ctx.filter = `blur(${SQUINT_LEVELS[blurStep]}px) brightness(${document.getElementById("dim").value}%)`;
+  // SAFARI FIX: Use this version instead
+    if (isSafari && blurStep > 0) {
+      // This grabs the exact filter currently on your screen
+      ctx.filter = massing.style.filter;
     }
-    
+   
     const logicalW = window.innerWidth;
     const logicalH = window.innerHeight;
     
@@ -1180,6 +1188,9 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       const source = imported ? frozen : video;
       ctx.drawImage(source, 0, 0, logicalW, logicalH);
     }
+     // AFTER the drawImage blocks
+    ctx.filter = 'none';
+
     
     // Draw overlay if present
     if (overlay.width > 0) {
